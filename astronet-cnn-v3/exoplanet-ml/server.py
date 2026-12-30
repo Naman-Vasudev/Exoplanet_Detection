@@ -95,6 +95,8 @@ def run_pipeline(
     Run the appropriate pipeline script (kepler_input.py for Kepler targets,
     tess_input.py for TESS targets) as a subprocess and parse its stdout.
     """
+    if not os.path.isfile(os.path.join(MODEL_DIR, "checkpoint")):
+        return {"error": "AstroNet checkpoint missing. Configure MODEL_DIR on the API server."}
     env = {**os.environ, "PYTHONUTF8": "1"}
     # Kepler KIC IDs are 7 or 8 digits; TESS TIC IDs are 9 or more digits.
     if len(tic_id) <= 8:
@@ -130,7 +132,9 @@ def run_pipeline(
     depth    = _parse_float(stdout, r"BLS Depth\s*[:\=]\s*([\d.]+)")
 
     # AstroNet CNN score — runs before or in parallel with the multi-class classifier
-    conf_raw = _parse_float(stdout, r"Prediction:\s*([\d.eE+\-]+)")
+    conf_raw = _parse_float(stdout, r"Prediction:\s*\[?([\d.eE+\-]+)")
+    if conf_raw is None:
+        return {"error": "AstroNet did not return a prediction."}
     confidence_pct = round(float(conf_raw) * 100, 2) if conf_raw is not None else 0.0
     astronet_score = float(conf_raw) if conf_raw is not None else 0.0
 

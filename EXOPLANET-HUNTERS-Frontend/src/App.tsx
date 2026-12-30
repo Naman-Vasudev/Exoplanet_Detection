@@ -1,236 +1,310 @@
-/**
- * Main Exoplanet Hunter AI
- * Exoplanet Vetting Platform
- * 
- * This is the refactored main application component with clean architecture.
- * The original monolithic component has been split into:
- * - Pages: Main views (Login, Signup, Profile, Dashboard)
- * - Components: Reusable UI components
- * - Hooks: Custom React hooks
- * - Constants: Static data
- * - Types: TypeScript interfaces
- */
+import React, { useState } from "react";
+import {
+  Orbit,
+  ArrowUpRight,
+  ArrowRight,
+  Search,
+  BookOpen,
+  Github,
+  Activity,
+} from "lucide-react";
+import type { PredictionResult } from "./components/common/DashboardContentWrapper";
+import { ActionButtons } from "./components/dashboard/ActionButtons";
+import { ToastProvider } from "./components/common/Toast";
+import "./App.css";
 
-import React, { useState } from 'react';
-import { StarsBg, Header, Footer, AboutUsModal, ShareModal, ReferencesModal, HelpModal, SpaceChatbot, DashboardContentWrapper } from './components/common';
+const reports = [
+  ["KIC", "10797460", "9.48804", "0.06160", "Exoplanet transit"],
+  ["TIC", "261108232", "2.79226", "0.69530", "Variable star"],
+  ["TIC", "294329732", "9.80000", "0.01750", "False positive / noise"],
+];
+const api = process.env.REACT_APP_API_URL || "http://localhost:8000/api/v1";
 
-import { ToastProvider } from './components/common/Toast';
-import { 
-  TransitLightCurve, 
-  AIPrediction, 
-  QuickActions, 
-  ModelSettings, 
-  TodayStats, 
-  ModelPerformance, 
-  NewsPanel, 
-  FactsCarousel, 
-  ActionButtons, 
-  PlanetVisualization,
-  NASAImagery,
-  CarbonFootprint,
-  SignalClassification,
-  PipelineStatusCard
-} from './components/dashboard';
-import { LoginPage, SignupPage, ForgotPasswordPage, ProfilePage } from './pages';
-import { useCyclicIndex, useModal } from './hooks';
-import { EXOPLANET_FACTS, MOCK_USER_DATA, ANALYSIS_HISTORY, ACHIEVEMENTS, RECENT_ACTIVITY } from './constants';
-import type { ViewType } from './types';
-
-const ExoplanetHunterApp: React.FC = () => {
-  // View state management
-  const [view, setView] = useState<ViewType>('main');
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
-  
-  // Analysis state — populated from live API
-  const [confidence] = useState(87);
-  
-  // Modal management
-  const aboutModal = useModal();
-  const helpModal = useModal();
-  const referencesModal = useModal();
-  const shareModal = useModal();
-  
-  // Facts carousel
-  const factsCarousel = useCyclicIndex(EXOPLANET_FACTS);
-  
-  // User data
-  const userData = MOCK_USER_DATA;
-
-  /**
-   * Handle share action
-   */
-  const handleShare = () => {
-    shareModal.open();
-  };
-
-  /**
-   * Handle login
-   */
-  const handleLogin = () => {
-    setIsLoggedIn(true);
-    setView('main');
-  };
-
-  /**
-   * Handle signup
-   */
-  const handleSignup = () => {
-    setIsLoggedIn(true);
-    setView('main');
-  };
-
-  /**
-   * Handle sign out
-   */
-  const handleSignOut = () => {
-    setIsLoggedIn(false);
-    setView('login');
-  };
-
-  /**
-   * Continue without account
-   */
-  const handleContinueWithoutAccount = () => {
-    setView('main');
-  };
-
-  // Render login page
-  if (view === 'login') {
-    return (
-      <ToastProvider>
-        <LoginPage
-          onLogin={handleLogin}
-          onNavigateToSignup={() => setView('signup')}
-          onNavigateToForgot={() => setView('forgot')}
-          onContinueWithoutAccount={handleContinueWithoutAccount}
-        />
-      </ToastProvider>
-    );
+function Results({ data: r }: { data: PredictionResult }) {
+  const [message, setMessage] = useState("");
+  async function share() {
+    const url = new URL(window.location.href);
+    url.searchParams.set("target", r.tic_id);
+    try {
+      await navigator.clipboard.writeText(url.href);
+      setMessage("Target link copied. Recipients can rerun the analysis.");
+    } catch {
+      setMessage(url.href);
+    }
   }
+  return (
+    <section className="panel">
+      <small>
+        {r.mission} / {r.tic_id}
+      </small>
+      <h2>{r.signal_type || "Unclassified"}</h2>
+      <p>
+        Model classification only. Follow-up observations are needed to confirm
+        a planet.
+      </p>
+      <dl>
+        {[
+          ["Period", r.period, " d"],
+          ["Duration", r.duration_hours, " h"],
+          [
+            "Depth",
+            r.transit_depth == null ? null : (100 * r.transit_depth).toFixed(5),
+            "%",
+          ],
+          ["Signal-to-noise", r.snr, ""],
+          ["Epoch", r.t0, " d"],
+          ["Transits", r.n_transits, ""],
+          ...Object.entries(r.signal_probabilities || {}).map(([k, v]) => [
+            k,
+            v,
+            "%",
+          ]),
+        ].map(([label, value, unit]) => (
+          <div key={label}>
+            <dt>{label}</dt>
+            <dd>{value == null ? "—" : String(value) + unit}</dd>
+          </div>
+        ))}
+      </dl>
+      {[r.main_image, r.bls_image, r.phase_folded_image].map(
+        (src, i) =>
+          src && (
+            <img
+              key={i}
+              src={src}
+              alt={["Light curve", "Period search", "Phase-folded transit"][i]}
+            />
+          ),
+      )}
+      <details>
+        <summary>Features and model contributions</summary>
+        <pre>
+          {JSON.stringify(
+            {
+              features: r.features,
+              method: r.explainability_mode,
+              importance: r.feature_importance,
+            },
+            null,
+            2,
+          )}
+        </pre>
+      </details>
+      <ActionButtons result={r} onShare={share} />
+      <p>{message}</p>
+    </section>
+  );
+}
 
-  // Render signup page
-  if (view === 'signup') {
-    return (
-      <ToastProvider>
-        <SignupPage
-          onSignup={handleSignup}
-          onSwitchToLogin={() => setView('login')}
-        />
-      </ToastProvider>
-    );
+export default function App() {
+  const [id, setId] = useState(
+    new URLSearchParams(window.location.search).get("target") || "",
+  );
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [result, setResult] = useState<PredictionResult | null>(null);
+  const tess = id.length > 8;
+  function change(value: string) {
+    setId(value);
+    setResult(null);
+    setError("");
   }
-
-  // Render forgot password page
-  if (view === 'forgot') {
-    return (
-      <ToastProvider>
-        <ForgotPasswordPage
-          onBackToLogin={() => setView('login')}
-        />
-      </ToastProvider>
-    );
+  async function analyze(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const fields = new FormData(event.currentTarget);
+    const payload: Record<string, string | number> = { tic_id: id };
+    setResult(null);
+    setError("");
+    if (fields.get("custom")) {
+      payload.period_override = Number(fields.get("period"));
+      payload.t0_override = Number(fields.get("epoch"));
+      payload.duration_override = Number(fields.get("hours"));
+      if (payload.duration_override / 24 >= payload.period_override) {
+        setError("Duration must be shorter than one orbit.");
+        return;
+      }
+    }
+    setBusy(true);
+    try {
+      const response = await fetch(api + "/predict", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+        signal: AbortSignal.timeout(600000),
+      });
+      const data = await response.json();
+      if (!response.ok || data.error || String(data.tic_id) !== id)
+        throw new Error(data.error || "No matching result returned.");
+      setResult(data);
+    } catch (e) {
+      setError(
+        e instanceof TypeError
+          ? "Cannot reach the analysis API. Check the server connection or open a saved report below."
+          : String(e),
+      );
+    } finally {
+      setBusy(false);
+    }
   }
-
-  // Render profile page
-  if (view === 'profile' && isLoggedIn) {
-    return (
-      <ToastProvider>
-        <ProfilePage
-          userData={userData}
-          analysisHistory={ANALYSIS_HISTORY}
-          achievements={ACHIEVEMENTS}
-          recentActivity={RECENT_ACTIVITY}
-          onBackToMain={() => setView('main')}
-          onSignOut={handleSignOut}
-        />
-      </ToastProvider>
-    );
-  }
-
-  // Main dashboard view
   return (
     <ToastProvider>
-      <DashboardContentWrapper>
-        {(analyzeDemoWithToast, runAnalysis, isAnalyzing, result) => (
-          <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-slate-900 text-white">
-            <StarsBg />
-          
-            <Header
-              isLoggedIn={isLoggedIn}
-              userData={isLoggedIn ? userData : undefined}
-              onHelpClick={helpModal.open}
-              onReferencesClick={referencesModal.open}
-              onAboutClick={aboutModal.open}
-              onSignInClick={() => setView('login')}
-              onProfileClick={() => setView('profile')}
-            />
-          
-          <main className="relative z-10 max-w-7xl mx-auto px-6 py-8">
-            <div className="grid grid-cols-12 gap-6">
-              {/* Left Sidebar */}
-              <div className="col-span-3 space-y-4">
-                <QuickActions onAnalyzeDemo={analyzeDemoWithToast} onRunAnalysis={runAnalysis} isAnalyzing={isAnalyzing} />
-            <PlanetVisualization />
-            <CarbonFootprint />
-            <NASAImagery />
-          </div>
-          
-          {/* Center Content */}
-          <div className="col-span-6 space-y-4">
-            <TransitLightCurve isAnalyzing={isAnalyzing} result={result} />
-            <AIPrediction confidence={result ? result.confidence : confidence} result={result} />
-            <SignalClassification result={result} />
-            
-            {/* Transit Exoplanet Animation */}
-            <div className="bg-gradient-to-br from-nasa-900/30 to-blue-900/30 backdrop-blur-lg rounded-xl p-6 border border-nasa-500/30">
-              <h3 className="text-lg font-semibold mb-4 text-nasa-400">Transit Method Visualization</h3>
-              <div className="flex justify-center">
-                <img 
-                  src="/transit-exoplanet.gif" 
-                  alt="Exoplanet Transit Animation" 
-                  className="w-full h-auto rounded-lg"
-                />
-              </div>
-              <p className="text-sm text-gray-400 mt-3 text-center">
-                Watch how an exoplanet passing in front of its star causes a dip in brightness
-                <br />
-                <span className="text-xs text-gray-500">Credit: EXOPLANET-HUNTERS by yuliang419</span>
-              </p>
+      <div className="sky">
+        <header>
+          <nav>
+            <strong>
+              <Orbit /> Exoplanet Hunters
+            </strong>
+            <a href="#reports">
+              <BookOpen size={17} /> Reports
+            </a>
+            <a
+              href="https://github.com/Naman-Vasudev/Exoplanet_Detection"
+              aria-label="GitHub repository"
+            >
+              <Github size={20} />
+            </a>
+          </nav>
+        </header>
+        <main>
+          <div className="hero">
+            <div className="planet" aria-hidden="true">
+              <i />
             </div>
+            <small>
+              <Activity size={18} /> KEPLER &nbsp;/&nbsp; TESS
+            </small>
+            <h1>Transit analyzer</h1>
+            <p>
+              Search a star’s light curve for repeating dips in brightness that
+              could indicate an orbiting planet.
+            </p>
           </div>
-          
-          {/* Right Sidebar */}
-          <div className="col-span-3 space-y-4">
-            <PipelineStatusCard result={result} isAnalyzing={isAnalyzing} />
-            <TodayStats />
-            <ModelPerformance />
-            <ModelSettings />
-            <NewsPanel />
-            <FactsCarousel
-              currentIndex={factsCarousel.currentIndex}
-              onPrevious={factsCarousel.previous}
-              onNext={factsCarousel.next}
-            />
-            <ActionButtons onShare={handleShare} result={result} />
-          </div>
-        </div>
-      </main>
-      
-      <Footer />
-      
-      {/* Modals */}
-      <HelpModal isOpen={helpModal.isOpen} onClose={helpModal.close} />
-      <ReferencesModal isOpen={referencesModal.isOpen} onClose={referencesModal.close} />
-      <AboutUsModal isOpen={aboutModal.isOpen} onClose={aboutModal.close} />
-      <ShareModal isOpen={shareModal.isOpen} onClose={shareModal.close} />
-      
-      {/* AI Chatbot */}
-      <SpaceChatbot />
-          </div>
-        )}
-      </DashboardContentWrapper>
+          <form className="panel" onSubmit={analyze}>
+            <fieldset disabled={busy}>
+              <label htmlFor="target">Target ID</label>
+              <div className="search">
+                <div>
+                  <Search size={20} />
+                  <input
+                    id="target"
+                    required
+                    pattern="[0-9]*[1-9][0-9]*"
+                    inputMode="numeric"
+                    title="Enter a positive numeric catalog ID"
+                    placeholder="Enter a KIC or TIC number"
+                    value={id}
+                    onChange={(e) => change(e.target.value.trim())}
+                  />
+                  {/^\d+$/.test(id) && (
+                    <small>{tess ? "TESS" : "Kepler"}</small>
+                  )}
+                </div>
+                <button className="run">
+                  {busy ? "Analyzing…" : "Run analysis"}{" "}
+                  <ArrowRight size={18} />
+                </button>
+              </div>
+              <p>
+                Up to 8 digits route to Kepler (KIC). Longer IDs route to TESS
+                (TIC).
+              </p>
+              <div className="examples">
+                Try a target{" "}
+                {reports.map(([prefix, num]) => (
+                  <button key={num} type="button" onClick={() => change(num)}>
+                    {prefix} {num}
+                  </button>
+                ))}
+              </div>
+              {tess && <Overrides key={id} />}
+            </fieldset>
+            <div role="status">
+              {busy &&
+                "Retrieving observations and fitting the signal. This can take several minutes."}
+              {error}
+            </div>
+          </form>
+          {result && <Results data={result} />}
+          <section id="reports">
+            <div className="heading">
+              <h2>Saved analyses</h2>
+              <a href="./Consolidated_Research_Report.pdf">
+                Combined PDF <ArrowUpRight size={16} />
+              </a>
+            </div>
+            {reports.map(([prefix, num, period, depth, type], i) => (
+              <a
+                className="report"
+                key={num}
+                href={"./Research_Report_" + prefix + "_" + num + ".pdf"}
+              >
+                <span className={"orb o" + i} />
+                <b>
+                  {prefix} {num}
+                  <em>{i ? "TESS" : "Kepler"}</em>
+                </b>
+                <span>
+                  {period} d<em>Period</em>
+                </span>
+                <span>
+                  {depth}%<em>Depth</em>
+                </span>
+                <span>
+                  {type}
+                  <em>Model classification</em>
+                </span>
+                <ArrowUpRight size={19} />
+              </a>
+            ))}
+          </section>
+          <details>
+            <summary>How to interpret a transit</summary>
+            <p>
+              Period measures the time between dips. Depth measures the fraction
+              of starlight blocked. Stellar variability and eclipsing binaries
+              can mimic a transit. Compare the folded light curve and class
+              scores before selecting targets for follow-up.
+            </p>
+          </details>
+        </main>
+      </div>
     </ToastProvider>
   );
-};
+}
 
-export default ExoplanetHunterApp;
+function Overrides() {
+  const [custom, setCustom] = useState(false);
+  return (
+    <div className="custom">
+      <label>
+        <input
+          type="checkbox"
+          name="custom"
+          checked={custom}
+          onChange={(e) => setCustom(e.target.checked)}
+        />{" "}
+        Set TESS parameters manually
+      </label>
+      {custom && (
+        <div>
+          {[
+            ["period", "Period (days)"],
+            ["epoch", "Epoch (BTJD)"],
+            ["hours", "Duration (hours)"],
+          ].map(([name, label]) => (
+            <label key={name}>
+              {label}
+              <input
+                required
+                type="number"
+                step="any"
+                min={name === "epoch" ? undefined : 0.000001}
+                name={name}
+              />
+            </label>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

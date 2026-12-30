@@ -1,5 +1,9 @@
 # 🌌 EXOPLANET-HUNTERS: AI-Enabled Vetting of Noisy Astronomical Light Curves
 
+Enter a numeric catalog ID in the transit analyzer. The API routes IDs of up to eight digits to Kepler and longer IDs to TESS. Check the mission before running. Saved analyses link to archived PDFs. Model predictions require independent confirmation.
+
+Set `REACT_APP_API_URL` to your API base including `/api/v1` before building for remote use. It defaults to `http://localhost:8000/api/v1`.
+
 An end-to-end, mission-agnostic exoplanet detection, data processing, and signal-vetting platform built for the NASA International Space Apps Challenge. 
 
 **EXOPLANET-HUNTERS** integrates classical astronomical analysis with deep learning models and an Explainable AI (XAI) layer to classify and vet exoplanet candidates from raw stellar light curves (supporting both NASA Kepler and TESS missions).
@@ -119,6 +123,8 @@ The vetting server runs on Python 3.10 and requires the `venv_compat` environmen
      ```bash
      source ../venv_compat/bin/activate
      ```
+Live predictions require trained AstroNet weights. Set `MODEL_DIR` to the absolute directory containing the TensorFlow `checkpoint` file and its weights. These files are absent from the source repository. See the [training instructions](astronet-cnn-v3/exoplanet-ml/astronet/README.md).
+
 3. Run the API Server (runs on `http://localhost:8000`):
    ```bash
    python server.py
@@ -133,7 +139,7 @@ The React dashboard communicates with the Tornado API to run predictions.
    ```
 2. Install Node dependencies:
    ```bash
-   npm install
+   npm ci
    ```
 3. Start the local server (opens on `http://localhost:3000`):
    ```bash
@@ -151,5 +157,5 @@ The platform's analytical steps and classifications have been successfully teste
 
 ## 📄 PDF Research Reports
 The system automatically generates consolidated research reports for verified candidate targets in scientific paper format. Sample outputs are available in the root directory:
-*   [Consolidated_Research_Report.pdf](file:///n:/PLANETS/Consolidated_Research_Report.pdf)
-*   [Research_Report_TIC_294329732.pdf](file:///n:/PLANETS/Research_Report_TIC_294329732.pdf)
+*   [Consolidated_Research_Report.pdf](Consolidated_Research_Report.pdf)
+*   [Research_Report_TIC_294329732.pdf](Research_Report_TIC_294329732.pdf)

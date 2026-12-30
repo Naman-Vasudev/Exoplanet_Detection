@@ -1,38 +1,364 @@
-.App {
-  text-align: center;
+body {
+  background: #060a14;
+  color: #eff5ff;
 }
-
-.App-logo {
-  height: 40vmin;
-  pointer-events: none;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .App-logo {
-    animation: App-logo-spin infinite 20s linear;
-  }
-}
-
-.App-header {
-  background-color: #282c34;
+.sky {
   min-height: 100vh;
+  background:
+    radial-gradient(ellipse at 75% 19%, #142852 0, transparent 44%), #060a14;
+  font:
+    16px/1.5 system-ui,
+    sans-serif;
+  overflow: hidden;
+}
+.sky header {
+  background: #080e1bbb;
+  border-bottom: 1px solid #ffffff16;
+}
+.sky nav,
+.sky main {
+  width: min(92%, 1040px);
+  margin: auto;
+}
+.sky nav,
+.sky strong,
+.sky a,
+.sky small,
+.search,
+.search > div,
+.run,
+.examples,
+.heading,
+.custom > div {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  font-size: calc(10px + 2vmin);
+  gap: 10px;
+}
+.sky nav {
+  height: 74px;
+  gap: 28px;
+}
+.sky strong {
+  margin-right: auto;
+  font-size: 19px;
+  letter-spacing: -0.6px;
+}
+.sky strong svg {
+  color: #79dfff;
+  width: 32px;
+  height: 32px;
+}
+.sky a {
+  font-size: 14px;
+  color: #c4d3ea;
+}
+.sky a:hover,
+.examples button:hover,
+summary:hover {
+  color: #82ecff;
+}
+.hero {
+  position: relative;
+  isolation: isolate;
+  padding: 64px 0 50px;
+}
+.hero:before {
+  content: "";
+  position: absolute;
+  inset: 0 -50vw -50px;
+  z-index: -2;
+  background:
+    radial-gradient(1px 1px at 24% 30%, #fff, transparent) 0 0/83px 105px,
+    radial-gradient(1.5px 1.5px at 75% 55%, #a7d3ff, transparent) 0 0/143px 83px,
+    radial-gradient(1px 1px, #fff9, transparent) 0 0/59px 67px;
+  mask-image: linear-gradient(100deg, transparent 30%, black 65%);
+}
+.planet {
+  position: absolute;
+  z-index: -1;
+  right: 4%;
+  top: 43px;
+  width: 315px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(
+      circle at 67% 76%,
+      #040813 30%,
+      #091535ed 52%,
+      #265aa4aa 66%,
+      #84edff 78%,
+      white
+    ),
+    repeating-linear-gradient(
+      155deg,
+      #4d75b3,
+      #577fba 5px,
+      #b9bcff 8px,
+      #536096 14px,
+      #738ac0 30px
+    );
+  box-shadow:
+    inset 4px 5px 6px #cdfaff,
+    inset 15px 15px 35px #369cff,
+    -10px -8px 45px #278bff77;
+}
+.planet i,
+.planet:after {
+  position: absolute;
+  content: "";
+  inset: 32% -38%;
+  border: 1px solid #b8deff99;
+  border-top-color: transparent;
+  border-radius: 50%;
+  transform: rotate(-24deg);
+}
+.planet:after {
+  inset: 30% -44%;
+  opacity: 0.45;
+}
+.planet i:after {
+  content: "";
+  position: absolute;
+  left: 20%;
+  bottom: 7%;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: radial-gradient(
+    at 15% 10%,
+    #ffe8cb,
+    #e78c68 22%,
+    #371e33 60%,
+    #070913
+  );
+  box-shadow: 0 0 16px #f9986644;
+}
+.sky small {
+  font: 600 12px monospace;
+  letter-spacing: 2px;
+  color: #80defe;
+}
+.sky h1 {
+  font-size: clamp(36px, 6vw, 70px);
+  letter-spacing: -0.055em;
+  font-weight: 600;
+  line-height: 1.1;
+  margin: 16px 0;
+}
+.sky p,
+.examples,
+.sky dt,
+.sky em {
+  color: #a6b6cf;
+}
+.hero p {
+  max-width: min(490px, 58%);
+  font-size: 18px;
+}
+.panel {
+  position: relative;
+  padding: 30px;
+  background: #10192c;
+  border: 1px solid #2b3a54;
+  border-radius: 20px;
+  box-shadow: 0 18px 55px #0003;
+  margin-bottom: 28px;
+}
+.sky label {
+  font-weight: 600;
+}
+.search {
+  margin: 12px 0 8px;
+}
+.search > div,
+.custom input[type="number"] {
+  flex: 1;
+  min-width: 0;
+  background: #070e1e;
+  border: 1px solid #394967;
+  border-radius: 11px;
+  padding: 15px;
+  color: #97accc;
+}
+.search > div:focus-within {
+  border-color: #7de2ff;
+}
+.search input {
+  background: none;
   color: white;
+  outline: none;
+  min-width: 0;
+  flex: 1;
 }
-
-.App-link {
-  color: #61dafb;
+.run {
+  background: #82e3ff;
+  color: #051328;
+  font-weight: 700;
+  padding: 16px 24px;
+  border-radius: 11px;
+  justify-content: center;
 }
-
-@keyframes App-logo-spin {
-  from {
-    transform: rotate(0deg);
+.run:hover {
+  background: #acf0ff;
+}
+.sky button:disabled {
+  opacity: 0.6;
+}
+.panel p,
+.examples,
+.custom {
+  font-size: 14px;
+}
+.examples,
+.custom,
+.custom > div {
+  margin-top: 18px;
+  flex-wrap: wrap;
+}
+.examples button {
+  border: 1px solid #334866;
+  border-radius: 20px;
+  padding: 6px 12px;
+  color: #d0def6;
+  font: 13px monospace;
+}
+.custom input[type="number"] {
+  display: block;
+  width: 100%;
+  padding: 8px;
+}
+.sky [role="status"]:not(:empty) {
+  margin-top: 18px;
+  color: #ffcb99;
+  overflow-wrap: anywhere;
+}
+.sky h2 {
+  font-weight: 600;
+  font-size: 24px;
+  letter-spacing: -0.7px;
+}
+.heading {
+  justify-content: space-between;
+  margin: 40px 0 16px;
+}
+.heading a {
+  color: #82e3ff;
+}
+.sky .report {
+  display: grid;
+  grid-template-columns: 44px 1.2fr 1fr 1fr 1.4fr 22px;
+  border-top: 1px solid #233149;
+  padding: 18px 10px;
+  color: #e0eaff;
+  font-variant-numeric: tabular-nums;
+}
+.report:hover {
+  background: #10192c;
+}
+.sky em {
+  display: block;
+  font: 12px/1.7 system-ui;
+}
+.orb {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: radial-gradient(at 22% 18%, #caffff, #488dcd 35%, #101934 75%);
+}
+.o1 {
+  filter: hue-rotate(165deg);
+}
+.o2 {
+  filter: hue-rotate(56deg);
+}
+.sky details {
+  padding: 22px 0;
+  border-top: 1px solid #233149;
+  margin-bottom: 28px;
+}
+.sky summary {
+  cursor: pointer;
+  color: #b8cae5;
+}
+.sky details p {
+  margin-top: 12px;
+}
+.sky dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  gap: 18px;
+  margin: 25px 0;
+}
+.sky dt {
+  font-size: 13px;
+}
+.sky dd {
+  font-size: 20px;
+}
+.sky pre {
+  overflow: auto;
+}
+@media (max-width: 760px) {
+  .sky nav {
+    gap: 12px;
+    height: 60px;
   }
-  to {
-    transform: rotate(360deg);
+  .sky strong {
+    font-size: 16px;
+  }
+  .sky nav a svg:first-child:not(:only-child) {
+    display: none;
+  }
+  .hero {
+    padding: 42px 0 30px;
+  }
+  .planet {
+    right: -95px;
+    width: 215px;
+    top: 14px;
+    opacity: 0.66;
+  }
+  .hero p {
+    font-size: 15px;
+    max-width: 72%;
+  }
+  .search {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .search small {
+    letter-spacing: 0;
+  }
+  .panel {
+    padding: 18px;
+  }
+  .examples {
+    gap: 6px;
+  }
+  .examples button {
+    font-size: 11px;
+    padding: 6px;
+  }
+  .sky .report {
+    grid-template-columns: 32px 1fr 1fr 18px;
+    padding: 14px 0;
+  }
+  .report span:nth-child(3),
+  .report span:nth-child(4) {
+    display: none;
+  }
+  .orb {
+    width: 26px;
+    height: 26px;
+  }
+  .sky h2 {
+    font-size: 19px;
+  }
+  .sky a {
+    font-size: 13px;
+  }
+  .sky strong svg {
+    width: 24px;
   }
 }

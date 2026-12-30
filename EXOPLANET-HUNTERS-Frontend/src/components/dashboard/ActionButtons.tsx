@@ -187,7 +187,7 @@ export const ActionButtons: React.FC<ActionButtonsProps> = ({ onShare, result })
           className="w-full bg-slate-700/50 hover:bg-slate-700 rounded-lg py-3 px-4 text-sm transition-all flex items-center justify-center gap-2"
         >
           <Share2 className="w-4 h-4" />
-          Share Discovery
+          Copy target link
         </button>
       </div>
 

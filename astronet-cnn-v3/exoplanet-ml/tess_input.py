@@ -149,7 +149,7 @@ def analyze_tess_lightcurve(tic_id: str, period_override: float = None, t0_overr
     plt.close()
     print(f"   Phase-folded plot saved.")
 
-    return float(period), float(t0), float(duration)/24, float(snr)
+    return float(period), float(t0), float(duration), float(snr)
 
 # ----------------------------
 # CREATE FITS FILE
@@ -198,21 +198,6 @@ def create_tess_fits(tic_id: str):
 
     print(f"✅ FITS file ready: {output_file}")
     return output_file, tic_id_padded
-
-# ----------------------------
-# DUMMY PARAMETERS (fallback)
-# ----------------------------
-def generate_fake_params(tic_id: str):
-    """Generates dummy parameters for TIC (if BLS has no clear signal)."""
-    np.random.seed(int(tic_id) % 1000)
-    period = np.random.uniform(1.5, 15.0)
-    t0 = np.random.uniform(1300, 1500)
-    duration = np.random.uniform(1.0, 10.0) / 24
-    print(f"⚠️  Using dummy parameters:")
-    print(f"   Period  = {period:.4f} days")
-    print(f"   T0      = {t0:.4f} BKJD")
-    print(f"   Duration= {duration*24:.4f} hours")
-    return period, t0, duration
 
 # ----------------------------
 # RUN ASTRONET MODEL
@@ -270,8 +255,7 @@ def main():
             )
         except Exception as e:
             print(f"⚠️  Could not estimate parameters: {e}")
-            period, t0, duration = generate_fake_params(tic_id)
-            snr = 0.0
+            sys.exit(1)
 
         fits_path, tic_id_padded = create_tess_fits(tic_id)
         run_astronet(tic_id_padded, period, t0, duration)
