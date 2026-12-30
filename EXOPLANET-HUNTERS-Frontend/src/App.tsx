@@ -12,6 +12,7 @@ import type { PredictionResult } from "./components/common/DashboardContentWrapp
 import { ActionButtons } from "./components/dashboard/ActionButtons";
 import { ToastProvider } from "./components/common/Toast";
 import "./App.css";
+import { Kepler, Evidence } from "./Kepler";
 
 const reports = [
   ["KIC", "10797460", "9.48804", "0.06160", "Exoplanet transit"],
@@ -39,8 +40,8 @@ function Results({ data: r }: { data: PredictionResult }) {
       </small>
       <h2>{r.signal_type || "Unclassified"}</h2>
       <p>
-        Model classification only. Follow-up observations are needed to confirm
-        a planet.
+        Experimental TESS output. Class scores come from a classifier trained on
+        synthetic examples and have no verified accuracy.
       </p>
       <dl>
         {[
@@ -103,9 +104,11 @@ export default function App() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [result, setResult] = useState<PredictionResult | null>(null);
+  const [kic, setKic] = useState("");
   const tess = id.length > 8;
   function change(value: string) {
     setId(value);
+    setKic("");
     setResult(null);
     setError("");
   }
@@ -115,6 +118,10 @@ export default function App() {
     const payload: Record<string, string | number> = { tic_id: id };
     setResult(null);
     setError("");
+    if (!tess) {
+      setKic(String(Number(id)));
+      return;
+    }
     if (fields.get("custom")) {
       payload.period_override = Number(fields.get("period"));
       payload.t0_override = Number(fields.get("epoch"));
@@ -175,8 +182,8 @@ export default function App() {
             </small>
             <h1>Transit analyzer</h1>
             <p>
-              Search a star’s light curve for repeating dips in brightness that
-              could indicate an orbiting planet.
+              Compare Kepler model predictions with NASA catalog labels. Try KIC
+              10797460 to explore two held-out planets.
             </p>
           </div>
           <form className="panel" onSubmit={analyze}>
@@ -206,7 +213,8 @@ export default function App() {
               </div>
               <p>
                 Up to 8 digits route to Kepler (KIC). Longer IDs route to TESS
-                (TIC).
+                (TIC). Kepler runs locally. Experimental TESS analysis requires
+                a separate API and AstroNet weights.
               </p>
               <div className="examples">
                 Try a target{" "}
@@ -224,14 +232,21 @@ export default function App() {
               {error}
             </div>
           </form>
+          {kic && <Kepler id={kic} />}
+          <Evidence />
           {result && <Results data={result} />}
           <section id="reports">
             <div className="heading">
-              <h2>Saved analyses</h2>
+              <h2>Archived reports</h2>
               <a href="./Consolidated_Research_Report.pdf">
                 Combined PDF <ArrowUpRight size={16} />
               </a>
             </div>
+            <p>
+              Earlier pipeline outputs using synthetic training examples. These
+              historical classifications are unverified and excluded from the
+              Kepler evaluation.
+            </p>
             {reports.map(([prefix, num, period, depth, type], i) => (
               <a
                 className="report"
